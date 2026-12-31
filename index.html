@@ -84,7 +84,7 @@ footer h2{color:#fff}
 .news{border-top:1px solid var(--line)}
 .news ul{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:34px 40px}
 .news li{border-top:3px solid var(--gold);padding-top:16px}
-.news h3{color:var(--head)}.news p{margin-top:8px;white-space:pre-line}
+.news h3{color:var(--head)}.news p{margin-top:8px;white-space:pre-line;overflow-wrap:anywhere}
 .news img{width:100%;height:auto;display:block;margin-bottom:14px}
 .news iframe{width:100%;aspect-ratio:16/9;display:block;border:0;margin-bottom:14px;background:#000;color-scheme:light}
 .news iframe.tall{max-width:340px;aspect-ratio:9/16}
@@ -155,7 +155,9 @@ fetch('updates.json',{cache:'no-cache'}).then(r=>r.json()).then(a=>{
     const li=document.createElement('li');
     if(x.image){const i=new Image();i.src=x.image;i.alt=x.imageText||'';i.loading='lazy';li.append(i)}
     if(/^[\w-]{11}$/.test(x.video||'')){const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+x.video+'?rel=0&hl=he';f.title='סרטון: '+x.title;f.loading='lazy';f.allow='encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';if(x.videoTall)f.className='tall';li.append(f)}
-    const h=document.createElement('h3');h.textContent=x.title;const p=document.createElement('p');p.textContent=x.text||'';
+    const h=document.createElement('h3');h.textContent=x.title;const p=document.createElement('p');
+    // only https links in the text become links; everything else stays plain text
+    for(const w of (x.text||'').split(/(https:\/\/[^\s<>"']*[^\s<>"'.,;:!?)])/)){if(!/^https:\/\/./.test(w)){p.append(w);continue}const l=document.createElement('a');l.href=l.textContent=w;l.dir='ltr';l.target='_blank';l.rel='noopener';p.append(l)}
     li.append(h,p);u.append(li)
   }
   s.hidden=!u.children.length
